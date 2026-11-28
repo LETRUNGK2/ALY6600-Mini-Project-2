@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: dim_account
+    description: >
+      One row per customer account containing account
+      attributes, subscription metrics and user metrics.
+
+    columns:
+      - name: account_id
+        description: Unique customer account identifier.
+        data_tests:
+          # Duplicate dimension records would multiply
+          # tickets when joining the fact and dimension.
+          - unique
+
+          # Missing account identifiers would prevent
+          # reliable customer-level reporting.
+          - not_null
+
+  - name: fct_tickets
+    description: >
+      One row per support ticket containing ticket
+      attributes, completion indicators and resolution time.
+
+    columns:
+      - name: ticket_id
+        description: Unique support ticket identifier.
+        data_tests:
+          # Duplicate tickets would inflate ticket volume
+          # and distort customer support KPIs.
+          - unique
+
+          # Missing ticket IDs would prevent individual
+          # support requests from being identified.
+          - not_null
+
+      - name: account_id
+        description: Customer account associated with the ticket.
+        data_tests:
+          # Missing account IDs would prevent ticket
+          # performance from being attributed to customers.
+          - not_null
+
+          # Unmatched accounts would cause tickets to
+          # disappear from industry-level reporting.
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_id

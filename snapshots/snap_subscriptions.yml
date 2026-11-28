@@ -1,0 +1,13 @@
+version: 2
+
+snapshots:
+  - name: snap_subscriptions
+    relation: ref('stg_subscriptions')
+    description: >
+      Preserves historical subscription changes using
+      the SCD Type 2 timestamp strategy.
+
+    config:
+      unique_key: subscription_id
+      strategy: timestamp
+      updated_at: updated_at

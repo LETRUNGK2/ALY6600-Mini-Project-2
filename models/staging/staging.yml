@@ -1,0 +1,102 @@
+version: 2
+
+models:
+  - name: stg_accounts
+    description: Cleaned customer account information.
+    columns:
+      - name: account_id
+        data_tests:
+          # Duplicate accounts would multiply records
+          # in dim_account and ticket reporting.
+          - unique
+
+          # Missing IDs would prevent subscriptions,
+          # users and tickets from joining to accounts.
+          - not_null
+
+  - name: stg_subscriptions
+    description: Standardized subscription records.
+    columns:
+      - name: subscription_id
+        data_tests:
+          # Duplicate subscriptions would inflate
+          # active MRR and seat counts in dim_account.
+          - unique
+
+          # Missing subscription IDs would prevent
+          # reliable historical snapshot tracking.
+          - not_null
+
+      - name: updated_at
+        data_tests:
+          # Missing timestamps would compromise
+          # SCD Type 2 change detection.
+          - not_null
+
+      - name: status
+        data_tests:
+          # Unexpected statuses could exclude valid
+          # subscriptions from active MRR calculations.
+          - accepted_values:
+              arguments:
+                values: ['active', 'churned']
+
+      - name: account_id
+        data_tests:
+          # Unmatched subscriptions would be excluded
+          # from the account revenue summary.
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+
+  - name: stg_users
+    description: Standardized platform user information.
+    columns:
+      - name: user_id
+        data_tests:
+          # Duplicate users would inflate registered
+          # user counts in dim_account.
+          - unique
+
+      - name: email
+        data_tests:
+          # Duplicate email identities could overstate
+          # the number of distinct platform users.
+          - unique
+
+      - name: role
+        data_tests:
+          # Invalid roles would distort the administrator
+          # counts calculated in int_account_summary.
+          - accepted_values:
+              arguments:
+                values: ['admin', 'member', 'viewer']
+
+      - name: account_id
+        data_tests:
+          # Orphan users would be excluded from
+          # account-level user metrics.
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+
+  - name: stg_tickets
+    description: Standardized customer support tickets.
+    columns:
+      - name: priority
+        data_tests:
+          # Invalid priorities would distort support
+          # workload reporting by urgency.
+          - accepted_values:
+              arguments:
+                values: ['low', 'medium', 'high', 'urgent']
+
+      - name: status
+        data_tests:
+          # Unexpected statuses would cause incorrect
+          # completion rates in fct_tickets.
+          - accepted_values:
+              arguments:
+                values: ['open', 'closed', 'resolved']

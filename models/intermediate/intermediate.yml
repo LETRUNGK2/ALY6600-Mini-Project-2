@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: int_account_summary
+    description: >
+      Combines customer accounts with aggregated subscription
+      and user metrics. Subscriptions and users are aggregated
+      separately before joining to prevent row multiplication.
+      The grain is one row per account.
+
+    columns:
+      - name: account_id
+        description: Unique customer account identifier.
+
+      - name: total_subscriptions
+        description: Total subscriptions associated with the account.
+
+      - name: active_subscriptions
+        description: Number of subscriptions with active status.
+
+      - name: active_mrr
+        description: Total reported monthly recurring revenue from active subscriptions.
+
+      - name: active_seats
+        description: Total licensed seats from active subscriptions.
+
+      - name: flagged_active_subscriptions
+        description: Number of active subscriptions with suspicious MRR of 99999.
+
+      - name: flagged_active_mrr
+        description: Active revenue requiring further investigation.
+
+      - name: unflagged_active_mrr
+        description: Active revenue excluding the identified anomalous value.
+
+      - name: total_users
+        description: Total registered users associated with the account.
+
+      - name: total_admins
+        description: Number of registered users with administrator roles.
+
+  - name: int_ticket_metrics
+    description: >
+      Calculates support ticket performance metrics from
+      standardized ticket records. The grain is one row
+      per support ticket.
+
+    columns:
+      - name: ticket_id
+        description: Unique support ticket identifier.
+
+      - name: account_id
+        description: Customer account associated with the ticket.
+
+      - name: opened_date
+        description: Calendar date on which the ticket was opened.
+
+      - name: resolution_hours
+        description: >
+          Elapsed time between opening and closing a ticket,
+          expressed in fractional hours. Open tickets retain
+          null resolution times.
+
+      - name: is_completed
+        description: Indicator equal to 1 for closed or resolved tickets.
+
+      - name: is_open
+        description: Indicator equal to 1 for open tickets.

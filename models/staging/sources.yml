@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: clouddesk
+    database: aly6600-510219
+    schema: clouddesk_raw
+
+    tables:
+      - name: accounts
+      - name: subscriptions
+      - name: users
+      - name: tickets
