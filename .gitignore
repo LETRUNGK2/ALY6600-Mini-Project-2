@@ -1,5 +1,10 @@
-
 target/
 dbt_packages/
 logs/
+dbt-env/
+.venv/
 .env
+profiles.yml
+application_default_credentials.json
+__pycache__/
+*INSTRUCTOR-KEY*
